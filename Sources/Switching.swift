@@ -96,7 +96,7 @@ extension AppDelegate {
             let live = answer?["data"] as? [[String: Any]] ?? []
             for entry in live { if let id = entry["id"] as? String { self.modelInfo[id] = entry } }
             if !live.isEmpty, let data = try? JSONSerialization.data(withJSONObject: self.modelInfo) {
-                UserDefaults.standard.set(data, forKey: "modelInfo")
+                remembered?.set(data, forKey: "modelInfo")
             }
             done(live)
         }
