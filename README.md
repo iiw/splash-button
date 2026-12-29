@@ -23,7 +23,7 @@ You need a Mac that [runs Splash](https://github.com/incoai/splash#readme) and S
 brew install incoai/tap/splash
 ```
 
-Then download the app from the [latest release](https://github.com/iiw/splash-button/releases/latest), unzip it and move **Splash Button** to `/Applications`. Open it, and drag its icon to stay in the Dock.
+Then download the `.dmg` file from the [latest release](https://github.com/iiw/splash-button/releases/latest), open it and drag **Splash Button** to **Applications**. Start it from there, and drag its icon to stay in the Dock.
 
 **The first time, macOS refuses to open it,** because the app is not notarized by Apple. Close that message, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. The releases are built from this repository by [GitHub Actions](.github/workflows/release.yml).
 
@@ -84,7 +84,8 @@ Both ports accept connections only from your own Mac.
 ```sh
 make        # build/Splash Button.app
 make test   # needs no model: the tests run the app against a fake Splash
-make dist   # the zip archive of a release
+make dist   # the disk image of a release
+make dmg-layout   # after a change of the disk image window: saves its look again
 ```
 
 To release a version, raise both version numbers in `Resources/Info.plist`, merge that into `main`, and push a tag with the same number, such as `v2`. GitHub Actions tests the app, builds it and publishes the release.
