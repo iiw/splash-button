@@ -23,7 +23,13 @@ You need a Mac that [runs Splash](https://github.com/incoai/splash#readme) and S
 brew install incoai/tap/splash
 ```
 
-Then build the app from source. Apple's Command Line Tools are enough (`xcode-select --install`), Xcode is not needed:
+Then download the app from the [latest release](https://github.com/iiw/splash-button/releases/latest), unzip it and move **Splash Button** to `/Applications`. Open it, and drag its icon to stay in the Dock.
+
+**The first time, macOS refuses to open it,** because the app is not notarized by Apple. Close that message, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. The releases are built from this repository by [GitHub Actions](.github/workflows/release.yml).
+
+### Build it yourself
+
+A copy built on your own Mac opens without that step. Apple's Command Line Tools are enough (`xcode-select --install`), Xcode is not needed:
 
 ```sh
 git clone https://github.com/iiw/splash-button.git
@@ -31,7 +37,7 @@ cd splash-button
 make install
 ```
 
-This puts **Splash Button** into `/Applications`. Open it, and drag its icon to stay in the Dock.
+This puts **Splash Button** into `/Applications`.
 
 ## Settings
 
@@ -78,7 +84,10 @@ Both ports accept connections only from your own Mac.
 ```sh
 make        # build/Splash Button.app
 make test   # needs no model: the tests run the app against a fake Splash
+make dist   # the zip archive of a release
 ```
+
+To release a version, raise both version numbers in `Resources/Info.plist`, merge that into `main`, and push a tag with the same number, such as `v2`. GitHub Actions tests the app, builds it and publishes the release.
 
 How it works inside: [docs/architecture.md](docs/architecture.md).
 

@@ -2,8 +2,9 @@ APP = build/Splash Button.app
 SOURCES = $(wildcard Sources/*.swift)
 SWIFTC = swiftc -swift-version 5 -target arm64-apple-macos14.0
 INSTALL_DIR = /Applications
+VERSION = $(shell plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
 
-.PHONY: app install test clean
+.PHONY: app install dist version test clean
 
 app: build/SplashButton
 	rm -rf "$(APP)"
@@ -20,6 +21,14 @@ build/SplashButton: $(SOURCES)
 install: app
 	rm -rf "$(INSTALL_DIR)/Splash Button.app"
 	cp -R "$(APP)" "$(INSTALL_DIR)/"
+
+# ditto keeps the code signature intact inside the archive.
+dist: app
+	codesign --verify --strict "$(APP)"
+	ditto -c -k --keepParent "$(APP)" "build/Splash-Button-$(VERSION).zip"
+
+version:
+	@echo $(VERSION)
 
 test: build/SplashButton build/unit
 	build/unit

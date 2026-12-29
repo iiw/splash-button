@@ -14,6 +14,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 
 A, B = "maker/model-a:Q4", "maker/model-b:Q4"
 here = os.path.dirname(os.path.abspath(__file__))
@@ -67,7 +68,7 @@ def get(path, port=None, headers=None):
 def events(start=0):
     try:
         with open(os.path.join(folder, "events")) as f:
-            return [" ".join(line.split()[:2]) for line in f if not line.startswith("args")][start:]
+            return [" ".join(line.split()[:2]) for line in f if not line.startswith(("args", "listening"))][start:]
     except FileNotFoundError:
         return []
 
@@ -84,9 +85,12 @@ def wait(condition, seconds=10):
     return False
 
 
-def output():
-    with open(os.path.join(folder, "output")) as f:
-        return f.read()
+def output(name="output"):
+    try:
+        with open(os.path.join(folder, name)) as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""
 
 
 shutil.copy(os.path.join(here, "fake_splash.py"), splash)
@@ -169,12 +173,16 @@ try:
         s.listen()
         status, _, text = post(B, port=SWITCH2)
         check(status == 503 and "in use" in text, "reports a port in use", (status, text))
+except Exception:
+    failures += 1
+    traceback.print_exc()
 finally:
     app.terminate()
     subprocess.run(["pkill", "-INT", "-f", splash + " serve"])
     time.sleep(0.5)
     if failures:
-        print(output())
+        for name in ("output", "events", "splash.log"):
+            print(f"--- {name}\n{output(name)}")
     shutil.rmtree(folder)
 print("switching: all passed" if not failures else f"switching: {failures} failed")
 sys.exit(bool(failures))

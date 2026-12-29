@@ -1,0 +1,29 @@
+# Publishes the app as a GitHub release when a version tag such as v2 is pushed.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches Info.plist
+        run: test "$GITHUB_REF_NAME" = "v$(make -s version)"
+      - run: make test
+      - run: make dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/Splash-Button-*.zip --verify-tag \
+            --title "Splash Button ${GITHUB_REF_NAME#v}" --generate-notes \
+            --notes "For Macs with Apple silicon, macOS 14 or later. How to install and open it the first time: [README](https://github.com/$GITHUB_REPOSITORY#install)."
