@@ -19,7 +19,7 @@ lock = threading.Lock()
 
 def event(what):
     with open(os.path.join(folder, "events"), "a") as f:
-        f.write(f"{what} {model} {port}\n")
+        f.write(f"{what} {model} {port} {time.time():.2f}\n")
 
 
 def interrupted(*_):
@@ -80,4 +80,6 @@ if os.path.exists(os.path.join(folder, "fail")):
 event("up")
 event("args " + " ".join(args[1:]))
 signal.signal(signal.SIGINT, interrupted)
-ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+event("listening")
+server.serve_forever()
