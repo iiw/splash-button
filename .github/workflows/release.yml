@@ -24,6 +24,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/Splash-Button-*.zip --verify-tag \
+          gh release create "$GITHUB_REF_NAME" build/Splash-Button-*.dmg --verify-tag \
             --title "Splash Button ${GITHUB_REF_NAME#v}" --generate-notes \
-            --notes "For Macs with Apple silicon, macOS 14 or later. How to install and open it the first time: [README](https://github.com/$GITHUB_REPOSITORY#install)."
+            --notes "Open the \`.dmg\` file and drag Splash Button to Applications. For Macs with Apple silicon, macOS 14 or later. The app is not notarized by Apple, so macOS asks for a confirmation the first time: [how to open it](https://github.com/$GITHUB_REPOSITORY#install)."

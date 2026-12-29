@@ -14,6 +14,7 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 | `Sources/SettingsWindow.swift` | The settings window |
 | `Sources/System.swift` | Processes, memory, free ports, finding the `splash` program |
 | `Resources/` | `Info.plist` and the icon |
+| `Resources/dmg/` | The window of the disk image: `background.swift` draws `background.tiff`, `layout.sh` has Finder save the icon positions to `DS_Store` |
 | `tests/unit/` | Checks of the settings and of recognizing a Splash server |
 | `tests/switching.py` | Runs the app against `tests/fake_splash.py` |
 | `.github/workflows/ci.yml` | Tests and packages every change |
@@ -29,6 +30,7 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 - **The switching port is for this Mac only.** It listens on 127.0.0.1 and refuses requests whose `Host` or web `Origin` is not local, so a web page cannot drive the models.
 - **All state lives on the main queue.** Only the parsing of request bodies runs elsewhere.
 - **Releases are signed ad hoc, not notarized.** Notarization needs a paid Apple Developer account. macOS therefore asks for a confirmation on the first start of a downloaded copy.
+- **The look of the disk image is made once and committed.** Only Finder can save it, and the machines of GitHub Actions should not depend on that.
 
 ## Test mode
 
