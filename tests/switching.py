@@ -68,7 +68,7 @@ def get(path, port=None, headers=None):
 def events(start=0):
     try:
         with open(os.path.join(folder, "events")) as f:
-            return [" ".join(line.split()[:2]) for line in f if not line.startswith("args")][start:]
+            return [" ".join(line.split()[:2]) for line in f if not line.startswith(("args", "listening"))][start:]
     except FileNotFoundError:
         return []
 
