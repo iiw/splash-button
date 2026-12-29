@@ -16,6 +16,8 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 | `Resources/` | `Info.plist` and the icon |
 | `tests/unit/` | Checks of the settings and of recognizing a Splash server |
 | `tests/switching.py` | Runs the app against `tests/fake_splash.py` |
+| `.github/workflows/ci.yml` | Tests and packages every change |
+| `.github/workflows/release.yml` | Publishes a release for a version tag |
 
 ## Decisions
 
@@ -26,6 +28,7 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 - **Settings never pass through a shell as text.** Extra options are split into words with no expansion and handed over as arguments.
 - **The switching port is for this Mac only.** It listens on 127.0.0.1 and refuses requests whose `Host` or web `Origin` is not local, so a web page cannot drive the models.
 - **All state lives on the main queue.** Only the parsing of request bodies runs elsewhere.
+- **Releases are signed ad hoc, not notarized.** Notarization needs a paid Apple Developer account. macOS therefore asks for a confirmation on the first start of a downloaded copy.
 
 ## Test mode
 
