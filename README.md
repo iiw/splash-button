@@ -6,6 +6,8 @@ A Dock button for [Splash](https://github.com/incoai/splash), the local inferenc
 
 This is an independent project. It works only with Splash and is not affiliated with its authors.
 
+<p align="center"><img src="docs/images/menu.png" alt="The Dock menu of Splash Button: memory used and free, two models, Open Chat, Stop Model, Settings" width="280"></p>
+
 ## What it does
 
 - **Click the icon:** starts the default model and opens its chat page when it is ready. If the model already runs, the click just opens the chat, so it is never loaded twice.
