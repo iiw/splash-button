@@ -4,6 +4,9 @@ import AppKit
 
 let isTest = ProcessInfo.processInfo.environment["SPLASH_BUTTON_TEST"] != nil
 
+/// What the app remembers between starts. A test has none: it would follow the port of the user's own server, and stop it.
+let remembered: UserDefaults? = isTest ? nil : .standard
+
 func notify(_ text: String) {
     if isTest { print("NOTIFY:", text); fflush(stdout); return }
     let p = Process()
@@ -49,9 +52,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let loaded = store.load()
         settings = loaded.settings
         if let warning = loaded.warning { notify(warning) }
-        let saved = UserDefaults.standard.integer(forKey: "activePort")
+        let saved = remembered?.integer(forKey: "activePort") ?? 0
         activePort = saved > 0 ? saved : settings.port
-        if let data = UserDefaults.standard.data(forKey: "modelInfo") {
+        if let data = remembered?.data(forKey: "modelInfo") {
             modelInfo = (try? JSONSerialization.jsonObject(with: data)) as? [String: [String: Any]] ?? [:]
         }
         // Without this macOS naps an app with no windows, and requests would wait.
@@ -82,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setActivePort(_ port: Int) {
         activePort = port
-        UserDefaults.standard.set(port, forKey: "activePort")
+        remembered?.set(port, forKey: "activePort")
     }
 
     /// A click on the icon: start the default model, or open the chat when one runs.

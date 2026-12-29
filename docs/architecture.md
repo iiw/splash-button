@@ -32,4 +32,4 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 
 ## Test mode
 
-`SPLASH_BUTTON_TEST=1` prints notifications and opened pages instead of showing them, and reloads the settings on SIGHUP. `SPLASH_BUTTON_SETTINGS` names another settings file.
+`SPLASH_BUTTON_TEST=1` prints notifications and opened pages instead of showing them, and reloads the settings on SIGHUP. `SPLASH_BUTTON_SETTINGS` names another settings file. A test neither reads nor writes what the installed app remembers between starts, so it cannot reach the user's own server.
