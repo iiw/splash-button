@@ -7,6 +7,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 
 args = sys.argv
 model = args[args.index("--model") + 1]
@@ -74,12 +75,19 @@ class Handler(BaseHTTPRequestHandler):
                 lanes -= 1
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        """Without the lookup of our own host name, which can hang for half a minute on GitHub's Macs."""
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 if os.path.exists(os.path.join(folder, "fail")):
     print("error: told to fail")
     sys.exit(1)
 event("up")
 event("args " + " ".join(args[1:]))
 signal.signal(signal.SIGINT, interrupted)
-server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+server = Server(("127.0.0.1", port), Handler)
 event("listening")
 server.serve_forever()
