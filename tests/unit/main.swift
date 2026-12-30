@@ -37,6 +37,13 @@ check(problem { $0.models[0].visionPath = "/v" }, "vision without a model file")
 check(problem { $0.models[0].extraArguments = "--port 1" } && problem { $0.models[0].extraArguments = "'" }, "extra options")
 check(problem { $0.models.append($0.models[0]) }, "twins")
 
+check(problem { $0.switcherHosts = "host:12801" } && problem { $0.switcherHosts = "http://host" } && problem { $0.switcherHosts = "good, *.internal" }, "host names")
+check(!problem { $0.switcherHosts = "host.docker.internal, my_mac 192.168.65.254" }, "good host names")
+check(!problem { $0.switcherHosts = "*"; $0.switcherEnabled = false }, "host names, switching off")
+check(Settings().allowedHosts.isEmpty, "no other host names by default")
+settings.switcherHosts = " Host.Docker.Internal,second  third,, "
+check(settings.allowedHosts == ["host.docker.internal", "second", "third"], "splitting host names")
+
 // Files
 let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 let store = SettingsStore(url: folder.appendingPathComponent("settings.json"))

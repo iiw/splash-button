@@ -22,11 +22,13 @@ final class Exchange {
     var isActive = false             // handed to Splash
     var answered = false             // the client has been sent something
     var closed = false
+    let allowedHosts: () -> Set<String>
     let onRequest: (Exchange) -> Void
     let onClose: (Exchange) -> Void
 
-    init(_ client: NWConnection, onRequest: @escaping (Exchange) -> Void, onClose: @escaping (Exchange) -> Void) {
+    init(_ client: NWConnection, allowedHosts: @escaping () -> Set<String>, onRequest: @escaping (Exchange) -> Void, onClose: @escaping (Exchange) -> Void) {
         self.client = client
+        self.allowedHosts = allowedHosts
         self.onRequest = onRequest
         self.onClose = onClose
     }
@@ -78,7 +80,9 @@ final class Exchange {
                 self.headers.append((String(line[..<colon]), line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)))
             }
             // Local callers only: a web page from elsewhere must not run models here.
-            guard Self.isLoopback(self.header("host") ?? "") else { self.fail(403, "host is not allowed"); return }
+            // The user may allow more host names, but never the pages of such a host.
+            let host = self.header("host") ?? ""
+            guard Self.isLoopback(host) || self.allowedHosts().contains(Self.hostName(host)) else { self.fail(403, "host is not allowed"); return }
             if let origin = self.header("origin"), let url = URL(string: origin), ["http", "https"].contains(url.scheme ?? ""),
                !Self.isLoopback(url.host ?? "") { self.fail(403, "origin is not allowed"); return }
             if self.header("expect")?.lowercased() == "100-continue" {
@@ -88,9 +92,13 @@ final class Exchange {
         }
     }
 
+    /// The name in a Host header, without the port.
+    static func hostName(_ host: String) -> String {
+        host.lowercased().split(separator: ":").first.map(String.init) ?? ""
+    }
+
     static func isLoopback(_ host: String) -> Bool {
-        let name = host.lowercased().split(separator: ":").first.map(String.init) ?? ""
-        return name == "127.0.0.1" || name == "localhost"
+        ["127.0.0.1", "localhost"].contains(hostName(host))
     }
 
     private func readBody() {
@@ -217,7 +225,8 @@ final class Proxy {
     private var open: [ObjectIdentifier: Exchange] = [:]
 
     /// Starts listening, in place of an earlier port if there was one. Open requests go on.
-    func start(port: Int, onRequest: @escaping (Exchange) -> Void, onClose: @escaping (Exchange) -> Void, onFailure: @escaping (String) -> Void) {
+    /// `allowedHosts` is asked for every request: the host names accepted besides the local ones.
+    func start(port: Int, allowedHosts: @escaping () -> Set<String>, onRequest: @escaping (Exchange) -> Void, onClose: @escaping (Exchange) -> Void, onFailure: @escaping (String) -> Void) {
         stop()
         let tcp = NWProtocolTCP.Options()
         tcp.noDelay = true
@@ -231,7 +240,7 @@ final class Proxy {
         }
         listener.newConnectionHandler = { [weak self] connection in
             guard let self else { return }
-            let exchange = Exchange(connection, onRequest: onRequest) { [weak self] closed in
+            let exchange = Exchange(connection, allowedHosts: allowedHosts, onRequest: onRequest) { [weak self] closed in
                 self?.open[ObjectIdentifier(closed)] = nil
                 onClose(closed)
             }

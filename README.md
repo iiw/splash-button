@@ -61,6 +61,7 @@ The model marked **Default** is the one a click starts.
 | Port | `12800` | The chat page and the API of Splash |
 | Load models on request | on | Whether programs can choose the model |
 | Switching port | `12801` | Where they do it |
+| Other host names | none | More host names the switching port answers to, separated by commas, such as `host.docker.internal`. See [Docker containers](#docker-containers) |
 | Context, Memory limit, KV cache format | automatic | Passed to Splash as `--max-context`, `--max-memory`, `--kv-format` |
 | Keep the chat cache on the SSD | on | `--persistent-cache` |
 | Splash program | found automatically | Set it if Splash is not installed with Homebrew |
@@ -78,6 +79,15 @@ Point any program that speaks the OpenAI API at the switching port:
 The first answer after a switch waits until the model has loaded. Two programs that keep asking for different models will keep swapping them, so settle on one at a time.
 
 Both ports accept connections only from your own Mac.
+
+### Docker containers
+
+With Docker Desktop, a container reaches your Mac as `host.docker.internal`. The switching port refuses that name until you allow it:
+
+1. In **Settings… → Server**, add `host.docker.internal` to **Other host names**.
+2. In the container, use the base URL `http://host.docker.internal:12801/v1`.
+
+Names must match exactly, there are no wildcards. Web pages are still refused, also those from an allowed host name.
 
 ## Development
 

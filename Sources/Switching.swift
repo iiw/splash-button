@@ -5,6 +5,7 @@ extension AppDelegate {
     func startSwitching() {
         guard settings.switcherEnabled else { proxy.stop(); return }
         proxy.start(port: settings.switcherPort,
+                    allowedHosts: { [weak self] in self?.settings.allowedHosts ?? [] },
                     onRequest: { [weak self] in self?.route($0) },
                     onClose: { [weak self] in self?.finished($0) },
                     onFailure: { [port = settings.switcherPort] in notify("Loading models on request is off, port \(port): \($0)") })
