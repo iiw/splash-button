@@ -43,6 +43,7 @@ final class SettingsEditor: ObservableObject {
         var new = draft
         new.port = Int(trim(port)) ?? 0
         new.switcherPort = Int(trim(switcherPort)) ?? (new.switcherEnabled ? 0 : Settings.defaultSwitcherPort)
+        new.switcherHosts = trim(new.switcherHosts)
         new.splashPath = trim(new.splashPath)
         new.maxContext = trim(new.maxContext)
         new.maxMemory = trim(new.maxMemory)
@@ -155,10 +156,11 @@ struct SettingsView: View {
                 Toggle("Load models on request", isOn: $editor.draft.switcherEnabled)
                 if editor.draft.switcherEnabled {
                     TextField("Switching port", text: $editor.switcherPort, prompt: Text(String(Settings.defaultSwitcherPort)))
+                    TextField("Other host names", text: $editor.draft.switcherHosts, prompt: Text("None"))
                 }
             } footer: {
                 note(editor.draft.switcherEnabled
-                    ? "Programs that use http://127.0.0.1:\(editor.switcherPort)/v1 get the model they ask for: Splash Button stops the current one and starts theirs."
+                    ? "Programs that use http://127.0.0.1:\(editor.switcherPort)/v1 get the model they ask for: Splash Button stops the current one and starts theirs. Other host names let programs in containers in, such as host.docker.internal for Docker."
                     : "Programs can use only the model that is running.")
             }
             Section {

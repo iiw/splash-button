@@ -142,6 +142,28 @@ try:
     check(post("no/such")[0] == 404, "passes an unknown model on to Splash")
     check(get("/v1/models", headers={"Host": "example.com"})[0] == 403, "refuses another host name")
     check(post(A, headers={"Origin": "https://example.com"})[0] == 403, "refuses a web page from elsewhere")
+
+    docker = {"Host": f"host.docker.internal:{SWITCH}"}
+    check(get("/v1/models", headers=docker)[0] == 403, "refuses the host name of containers by default")
+    n = len(events())
+    write_settings(switcherHosts="other.internal, Host.Docker.Internal")
+    app.send_signal(signal.SIGHUP)
+    check(wait(lambda: get("/v1/models", headers=docker)[0] == 200), "accepts a host name from the settings")
+    check(events(n) == [], "a new host name does not restart the model", events(n))
+    check(get("/v1/models", headers={"Host": "HOST.docker.internal"})[0] == 200, "host names match in any case, with or without a port")
+    check(all(get("/v1/models", headers={"Host": h})[0] == 403 for h in
+              ("example.com", "docker.internal", "x.host.docker.internal", "host.docker.internal.example.com", "")), "refuses other host names still")
+    check(all(post(A, headers={**docker, "Origin": o})[0] == 403 for o in
+              ("https://example.com", f"http://host.docker.internal:{SWITCH}")), "refuses web pages, also from an accepted host name")
+    subprocess.run(["pkill", "-INT", "-f", splash + " serve"])
+    check(wait(lambda: any(e.startswith("down") for e in events(n))), "the model stops")
+    time.sleep(1)
+    n = len(events())
+    check(post(B, headers=docker)[:2] == (200, True) and "up " + B in events(n), "starts a model for an accepted host name", events(n))
+    write_settings()
+    app.send_signal(signal.SIGHUP)
+    check(wait(lambda: get("/v1/models", headers=docker)[0] == 403), "a removed host name is refused again")
+
     check(post(A, chunked=True)[:2] == (200, True) and post(A, pad="x" * 20_000_000)[:2] == (200, True), "takes chunked and large requests")
 
     n = len(events())

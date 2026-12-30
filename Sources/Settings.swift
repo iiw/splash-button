@@ -42,6 +42,8 @@ struct Settings: Codable, Equatable {
     var port = Settings.defaultPort
     var switcherEnabled = true
     var switcherPort = Settings.defaultSwitcherPort
+    /// More host names the switching port answers to, separated by spaces or commas.
+    var switcherHosts = ""
     /// Empty: look in the usual Homebrew folders.
     var splashPath = ""
     /// The next three are passed to Splash as they are; empty leaves the choice to Splash.
@@ -59,6 +61,7 @@ struct Settings: Codable, Equatable {
         port = try c.decodeIfPresent(Int.self, forKey: .port) ?? Settings.defaultPort
         switcherEnabled = try c.decodeIfPresent(Bool.self, forKey: .switcherEnabled) ?? true
         switcherPort = try c.decodeIfPresent(Int.self, forKey: .switcherPort) ?? Settings.defaultSwitcherPort
+        switcherHosts = try c.decodeIfPresent(String.self, forKey: .switcherHosts) ?? ""
         splashPath = try c.decodeIfPresent(String.self, forKey: .splashPath) ?? ""
         maxContext = try c.decodeIfPresent(String.self, forKey: .maxContext) ?? ""
         maxMemory = try c.decodeIfPresent(String.self, forKey: .maxMemory) ?? ""
@@ -69,6 +72,11 @@ struct Settings: Codable, Equatable {
 
     /// The default model, or the first available one when its files are missing.
     var defaultModel: Model? { models.first { $0.isAvailable } }
+
+    /// `switcherHosts` as separate names, in lower case.
+    var allowedHosts: Set<String> {
+        Set(switcherHosts.lowercased().split { $0 == "," || $0.isWhitespace }.map(String.init))
+    }
 
     /// Arguments of `splash` that start this model.
     func arguments(for model: Model) -> [String] {
@@ -91,6 +99,9 @@ struct Settings: Codable, Equatable {
         if switcherEnabled {
             if !ports.contains(switcherPort) { return "The switching port must be between 1024 and 65535." }
             if switcherPort == port { return "The two ports must be different." }
+            if let bad = allowedHosts.sorted().first(where: { $0.range(of: "^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$", options: .regularExpression) == nil }) {
+                return "\(bad) is not a host name. Write only the name, such as host.docker.internal."
+            }
         }
         if !splashPath.isEmpty && !FileManager.default.isExecutableFile(atPath: expandPath(splashPath)) {
             return "There is no program at \(splashPath)."
