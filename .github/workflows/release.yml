@@ -1,4 +1,5 @@
 # Publishes the app as a GitHub release when a version tag such as v2 is pushed.
+# With the secrets of docs/releasing.md it is signed and notarized, without them signed ad hoc.
 name: Release
 
 on:
@@ -11,7 +12,8 @@ permissions:
 jobs:
   release:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 45
+    environment: release # holds the signing secrets, and gives them to version tags only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,11 +21,33 @@ jobs:
       - name: Check that the tag matches Info.plist
         run: test "$GITHUB_REF_NAME" = "v$(make -s version)"
       - run: make test
-      - run: make dist
+      - name: Import the signing certificate, if there is one
+        id: signing
+        env:
+          DEVELOPER_ID_CERTIFICATE: ${{ secrets.DEVELOPER_ID_CERTIFICATE }}
+          DEVELOPER_ID_PASSWORD: ${{ secrets.DEVELOPER_ID_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: signing/import-certificate.sh >> "$GITHUB_OUTPUT"
+      - name: Make the disk image
+        env:
+          IDENTITY: ${{ steps.signing.outputs.identity }}
+        run: make dist IDENTITY="${IDENTITY:--}"
+      - name: Have Apple notarize it
+        if: steps.signing.outputs.identity
+        env:
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: make notarize
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          IDENTITY: ${{ steps.signing.outputs.identity }}
         run: |
+          if [ -n "$IDENTITY" ]; then first_start="It is notarized by Apple."
+          else first_start="The app is not notarized by Apple, so macOS asks for a confirmation the first time: [how to open it](https://github.com/$GITHUB_REPOSITORY#install)."; fi
           gh release create "$GITHUB_REF_NAME" build/Splash-Button-*.dmg --verify-tag \
             --title "Splash Button ${GITHUB_REF_NAME#v}" --generate-notes \
-            --notes "Open the \`.dmg\` file and drag Splash Button to Applications. For Macs with Apple silicon, macOS 14 or later. The app is not notarized by Apple, so macOS asks for a confirmation the first time: [how to open it](https://github.com/$GITHUB_REPOSITORY#install)."
+            --notes "Open the \`.dmg\` file and drag Splash Button to Applications. For Macs with Apple silicon, macOS 14 or later. $first_start"

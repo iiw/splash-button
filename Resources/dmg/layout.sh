@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Makes background.tiff and DS_Store, the look of the disk image window.
+# Makes background.tiff, background-notarized.tiff and DS_Store, the look of the disk image window.
 # Finder writes the layout, so this needs a desktop session. Usage: layout.sh "build/Splash Button.app"
 set -e
 here=${0:A:h}
@@ -8,9 +8,11 @@ volume="/Volumes/Splash Button"
 [[ -e $volume ]] && { echo "Eject $volume first"; exit 1 }
 
 swiftc -o $temporary/background $here/background.swift
-$temporary/background 1 $temporary/1.png
-$temporary/background 2 $temporary/2.png
-tiffutil -cathidpicheck $temporary/1.png $temporary/2.png -out $here/background.tiff
+for kind in "" notarized; do
+    $temporary/background 1 $temporary/1.png $kind
+    $temporary/background 2 $temporary/2.png $kind
+    tiffutil -cathidpicheck $temporary/1.png $temporary/2.png -out $here/background${kind:+-$kind}.tiff
+done
 
 hdiutil create -quiet -size 20m -fs HFS+ -volname "Splash Button" $temporary/layout.dmg
 hdiutil attach -quiet -noautoopen $temporary/layout.dmg

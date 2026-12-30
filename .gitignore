@@ -3,3 +3,9 @@
 
 # Build output
 build/
+
+# Signing certificates and keys
+*.p12
+*.p8
+*.cer
+*.certSigningRequest
