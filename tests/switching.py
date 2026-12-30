@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the real app against a fake Splash, on free ports and with its own settings file.
 
-Usage: python3 tests/switching.py build/SplashButton
+Usage: python3 tests/switching.py "build/Splash Button.app/Contents/MacOS/SplashButton"
 """
 import http.client
 import json

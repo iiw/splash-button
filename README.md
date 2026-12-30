@@ -94,11 +94,11 @@ Names must match exactly, there are no wildcards. Web pages are still refused, a
 ```sh
 make        # build/Splash Button.app
 make test   # needs no model: the tests run the app against a fake Splash
-make dist   # the disk image of a release
+make dist   # the disk image of a release, signed ad hoc
 make dmg-layout   # after a change of the disk image window: saves its look again
 ```
 
-To release a version, raise both version numbers in `Resources/Info.plist`, merge that into `main`, and push a tag with the same number, such as `v2`. GitHub Actions tests the app, builds it and publishes the release.
+To release a version, raise both version numbers in `Resources/Info.plist`, merge that into `main`, and push a tag with the same number, such as `v2`. GitHub Actions tests the app, builds it and publishes the release. How to have the releases signed and notarized by Apple: [docs/releasing.md](docs/releasing.md).
 
 How it works inside: [docs/architecture.md](docs/architecture.md).
 

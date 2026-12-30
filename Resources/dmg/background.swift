@@ -1,4 +1,4 @@
-// Draws the background of the disk image window: swift background.swift <scale> <file.png>
+// Draws the background of the disk image window: swift background.swift <scale> <file.png> [notarized]
 import AppKit
 
 let size = NSSize(width: 640, height: 420)
@@ -37,8 +37,12 @@ arrow.stroke()
 
 NSColor(white: 0.86, alpha: 1).setFill()
 NSRect(x: 60, y: size.height - 291, width: size.width - 120, height: 1).fill()
-write("macOS blocks the first start, because the app is not notarized by Apple.", y: 306, size: 13, weight: .semibold, gray: 0.2)
-write("Close that message, then allow the app once:", y: 330, size: 13, gray: 0.35)
-write("System Settings  →  Privacy & Security  →  Open Anyway", y: 354, size: 13, weight: .medium, gray: 0.2)
+if CommandLine.arguments.contains("notarized") {
+    write("The first time, macOS asks whether to open the app. Click Open.", y: 330, size: 13, gray: 0.35)
+} else {
+    write("macOS blocks the first start, because the app is not notarized by Apple.", y: 306, size: 13, weight: .semibold, gray: 0.2)
+    write("Close that message, then allow the app once:", y: 330, size: 13, gray: 0.35)
+    write("System Settings  →  Privacy & Security  →  Open Anyway", y: 354, size: 13, weight: .medium, gray: 0.2)
+}
 
 try! bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[2]))

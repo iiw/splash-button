@@ -14,11 +14,12 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 | `Sources/SettingsWindow.swift` | The settings window |
 | `Sources/System.swift` | Processes, memory, free ports, finding the `splash` program |
 | `Resources/` | `Info.plist` and the icon |
-| `Resources/dmg/` | The window of the disk image: `background.swift` draws `background.tiff`, `layout.sh` has Finder save the icon positions to `DS_Store` |
+| `Resources/dmg/` | The window of the disk image: `background.swift` draws `background.tiff` and, for notarized releases, `background-notarized.tiff`, `layout.sh` has Finder save the icon positions to `DS_Store` |
+| `signing/` | For the release build: `import-certificate.sh` prepares the Developer ID certificate, `notarize.sh` has Apple check the disk image |
 | `tests/unit/` | Checks of the settings and of recognizing a Splash server |
 | `tests/switching.py` | Runs the app against `tests/fake_splash.py` |
 | `.github/workflows/ci.yml` | Tests and packages every change |
-| `.github/workflows/release.yml` | Publishes a release for a version tag |
+| `.github/workflows/release.yml` | Publishes a release for a version tag, signed and notarized when the secrets are there |
 | `.github/workflows/claude-code-review.yml` | Has Claude review every pull request. Needs the secret `CLAUDE_CODE_OAUTH_TOKEN` |
 | `.github/workflows/claude.yml` | Has Claude answer where `@claude` is mentioned. Needs the same secret |
 
@@ -31,7 +32,9 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 - **Settings never pass through a shell as text.** Extra options are split into words with no expansion and handed over as arguments.
 - **The switching port is for this Mac only.** It listens on 127.0.0.1 and refuses requests whose `Host` or web `Origin` is not local, so a web page cannot drive the models. `Origin: null` is refused too: any page can send it with a hidden form. HTML files opened from the disk send it as well, so they cannot use the port. The user can allow more `Host` names, for containers that reach the Mac as `host.docker.internal`. They match exactly, take effect at once, and change neither the address it listens on nor the check of `Origin`.
 - **All state lives on the main queue.** Only the parsing of request bodies runs elsewhere.
-- **Releases are signed ad hoc, not notarized.** Notarization needs a paid Apple Developer account. macOS therefore asks for a confirmation on the first start of a downloaded copy.
+- **Releases are notarized only with the secrets of a paid Apple Developer account** ([releasing.md](releasing.md)). Without them they are signed ad hoc, and macOS blocks the first start of a downloaded copy until the user allows it. With only some of the secrets, or when Apple refuses the app, there is no release.
+- **Every build uses the hardened runtime,** which notarization asks for. So the tests run the app under the same limits as a notarized release.
+- **The signing secrets belong to the environment `release`,** which only version tags may use. Pull requests and branches cannot read them.
 - **The look of the disk image is made once and committed.** Only Finder can save it, and the machines of GitHub Actions should not depend on that.
 
 ## Test mode
