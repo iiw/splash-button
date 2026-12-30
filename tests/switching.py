@@ -142,6 +142,9 @@ try:
     check(post("no/such")[0] == 404, "passes an unknown model on to Splash")
     check(get("/v1/models", headers={"Host": "example.com"})[0] == 403, "refuses another host name")
     check(post(A, headers={"Origin": "https://example.com"})[0] == 403, "refuses a web page from elsewhere")
+    check(all(post(A, headers={"Origin": o})[0] == 403 for o in ("null", "", "example.com")), "refuses a web page that hides where it is from")
+    check(all(post(A, headers={"Origin": o})[0] == 200 for o in (f"http://localhost:{SWITCH}", "http://127.0.0.1:3000", "chrome-extension://abc")),
+          "accepts local pages and browser extensions")
 
     docker = {"Host": f"host.docker.internal:{SWITCH}"}
     check(get("/v1/models", headers=docker)[0] == 403, "refuses the host name of containers by default")
