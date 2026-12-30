@@ -83,8 +83,7 @@ final class Exchange {
             // The user may allow more host names, but never the pages of such a host.
             let host = self.header("host") ?? ""
             guard Self.isLoopback(host) || self.allowedHosts().contains(Self.hostName(host)) else { self.fail(403, "host is not allowed"); return }
-            if let origin = self.header("origin"), let url = URL(string: origin), ["http", "https"].contains(url.scheme ?? ""),
-               !Self.isLoopback(url.host ?? "") { self.fail(403, "origin is not allowed"); return }
+            if let origin = self.header("origin"), !Self.isAllowedOrigin(origin) { self.fail(403, "origin is not allowed"); return }
             if self.header("expect")?.lowercased() == "100-continue" {
                 self.client.send(content: Data("HTTP/1.1 100 Continue\r\n\r\n".utf8), completion: .contentProcessed { _ in })
             }
@@ -99,6 +98,13 @@ final class Exchange {
 
     static func isLoopback(_ host: String) -> Bool {
         ["127.0.0.1", "localhost"].contains(hostName(host))
+    }
+
+    /// Local web pages, and apps and browser extensions with a scheme of their own. Not `null`:
+    /// any web page can send that, with a hidden form for one.
+    static func isAllowedOrigin(_ origin: String) -> Bool {
+        guard let url = URL(string: origin), let scheme = url.scheme?.lowercased() else { return false }
+        return !["http", "https"].contains(scheme) || isLoopback(url.host ?? "")
     }
 
     private func readBody() {
