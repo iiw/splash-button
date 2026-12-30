@@ -19,6 +19,8 @@ Splash Button is one Swift program for macOS with no dependencies. It builds wit
 | `tests/switching.py` | Runs the app against `tests/fake_splash.py` |
 | `.github/workflows/ci.yml` | Tests and packages every change |
 | `.github/workflows/release.yml` | Publishes a release for a version tag |
+| `.github/workflows/claude-code-review.yml` | Has Claude review every pull request. Needs the secret `CLAUDE_CODE_OAUTH_TOKEN` |
+| `.github/workflows/claude.yml` | Has Claude answer where `@claude` is mentioned. Needs the same secret |
 
 ## Decisions
 
